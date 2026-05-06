@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>現場見積ミニメーカー 無料版</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div>
+      <p class="eyebrow">スマホで作ってPDF保存</p>
+      <h1>現場見積ミニメーカー <span class="free-badge">無料版</span></h1>
+    </div>
+  </header>
+
+  <nav class="tabs no-print" aria-label="画面切り替え">
+    <button class="tab-button active" data-tab="document">書類作成</button>
+    <button class="tab-button" data-tab="company">会社設定</button>
+    <button class="tab-button" data-tab="favorites">よく使う項目</button>
+    <button class="tab-button" data-tab="history">発行履歴</button>
+  </nav>
+
+  <main class="app-shell">
+    <section id="document" class="tab-panel active no-print">
+      <div class="free-trial-banner">
+        <strong>無料版で操作感を確認できます</strong>
+        <span>会社情報保存・ロゴ登録・よく使う項目保存・CSV出力は有料版の機能です。</span>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>書類作成</h2>
+            <p>会社設定を済ませたら、お客様名と明細だけでもPDFにできます。</p>
+          </div>
+          <button type="button" id="resetDocument" class="ghost-button">新しく作る</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="書類種別">
+          <label><input type="radio" name="docType" value="estimate" checked> 見積書</label>
+          <label><input type="radio" name="docType" value="invoice"> 請求書</label>
+        </div>
+
+        <div class="form-grid">
+          <label>お客様の種類
+            <select id="customerType">
+              <option value="person">一般消費者</option>
+              <option value="company">法人・店舗</option>
+            </select>
+          </label>
+          <label>お客様名
+            <input id="customerName" type="text" placeholder="例：山田 太郎">
+          </label>
+          <label>お客様 郵便番号
+            <input id="customerPostalCode" type="text" placeholder="例：123-4567">
+          </label>
+          <label>敬称
+            <select id="customerSuffix">
+              <option>様</option>
+              <option>御中</option>
+              <option>殿</option>
+            </select>
+          </label>
+          <label>工事名
+            <input id="projectName" type="text" placeholder="例：キッチン改修工事">
+          </label>
+          <label>現場住所
+            <input id="siteAddress" type="text" placeholder="例：東京都〇〇区〇〇 1-2-3">
+          </label>
+          <label>発行日
+            <input id="issueDate" type="date">
+          </label>
+          <label>書類番号
+            <input id="documentNumber" type="text" placeholder="例：2026-001">
+          </label>
+          <label>見積有効期限
+            <input id="estimateDueDate" type="date">
+          </label>
+          <label>支払期限
+            <input id="paymentDueDate" type="date">
+          </label>
+          <label>担当者
+            <input id="staffName" type="text" placeholder="例：佐藤">
+          </label>
+          <label class="wide">備考
+            <textarea id="documentNote" rows="3" placeholder="例：ご不明点がありましたらお気軽にご連絡ください。"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>詳細項目</h2>
+            <p>必要な項目だけ帳票に表示できます。</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label>支払条件
+            <input id="paymentTerms" type="text" placeholder="例：完了後7日以内">
+          </label>
+          <label>工期/納期
+            <input id="workPeriod" type="text" placeholder="例：ご発注後 約2週間">
+          </label>
+          <label>受渡場所
+            <input id="deliveryPlace" type="text" placeholder="例：上記現場">
+          </label>
+          <label>値引き
+            <input id="discount" type="number" min="0" step="1" inputmode="numeric" placeholder="例：5000">
+          </label>
+          <label>諸経費
+            <input id="expense" type="number" min="0" step="1" inputmode="numeric" placeholder="例：10000">
+          </label>
+          <label>法定福利費
+            <input id="welfareFee" type="number" min="0" step="1" inputmode="numeric" placeholder="例：3000">
+          </label>
+          <label>消費税率
+            <div class="input-with-unit"><input id="taxRate" type="number" min="0" step="0.1" inputmode="decimal" value="10"><span>%</span></div>
+          </label>
+          <label>端数処理
+            <select id="rounding">
+              <option value="floor">切り捨て</option>
+              <option value="round">四捨五入</option>
+              <option value="ceil">切り上げ</option>
+            </select>
+          </label>
+        </div>
+        <div class="switch-grid">
+          <label><input id="showWelfare" type="checkbox" checked> 法定福利費を表示</label>
+          <label><input id="showSeal" type="checkbox" checked> 印鑑欄を表示</label>
+          <label><input id="showFax" type="checkbox" checked> FAXを表示</label>
+          <label><input id="showBank" type="checkbox" checked> 振込先を表示</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>明細</h2>
+            <p>「壁紙貼替」「撤去処分費」など、作業ごとにカードを追加します。</p>
+          </div>
+          <button type="button" id="addItem" class="primary-button">明細を追加</button>
+        </div>
+        <div class="quick-add">
+          <div class="quick-add-head">
+            <strong>よくある作業を1タップ追加</strong>
+            <span>あとで数量や単価を直せます。</span>
+          </div>
+          <div id="presetList" class="preset-list"></div>
+        </div>
+        <div id="itemsList" class="items-list"></div>
+      </div>
+    </section>
+
+    <section id="company" class="tab-panel no-print">
+      <div class="paid-overlay" aria-hidden="true">
+        <div class="paid-overlay-card">
+          <strong>ここは有料版でのみご利用いただけます</strong>
+          <span>無料版ではサンプル会社情報で帳票の見え方を確認できます。</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>会社設定</h2>
+            <p>最初は会社名・住所・電話・振込先だけで十分です。ほかは必要になったら入力できます。</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <p class="form-caption wide">まずここだけ入れれば帳票として使えます。</p>
+          <label>会社名
+            <input id="companyName" type="text" placeholder="例：田中内装">
+          </label>
+          <label>郵便番号
+            <input id="postalCode" type="text" placeholder="例：123-4567">
+          </label>
+          <label>住所
+            <input id="companyAddress" type="text" placeholder="例：東京都〇〇区〇〇 1-2-3">
+          </label>
+          <label>電話番号
+            <input id="phone" type="tel" placeholder="例：03-1234-5678">
+          </label>
+          <label class="wide">振込先情報
+            <textarea id="bankInfo" rows="4" placeholder="例：〇〇銀行 〇〇支店 普通 1234567 タナカナイソウ"></textarea>
+          </label>
+          <p class="form-caption wide">必要になったら追加します。</p>
+          <label>代表者名
+            <input id="representative" type="text" placeholder="例：田中 一郎">
+          </label>
+          <label>FAX
+            <input id="fax" type="tel" placeholder="例：03-1234-5679">
+          </label>
+          <label>メール
+            <input id="email" type="email" placeholder="例：info@example.com">
+          </label>
+          <label>適格請求書登録番号
+            <input id="invoiceNumber" type="text" placeholder="例：T1234567890123">
+          </label>
+          <label class="wide">ロゴ画像
+            <input id="logoInput" type="file" accept="image/*">
+            <span class="hint">小さめのPNGやJPEGがおすすめです。</span>
+          </label>
+        </div>
+        <div class="logo-actions">
+          <img id="logoPreview" alt="ロゴプレビュー">
+          <button type="button" id="removeLogo" class="ghost-button">ロゴを消す</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>データの控え</h2>
+            <p>端末変更やブラウザのデータ削除に備えて、設定と明細をファイルで控えられます。</p>
+          </div>
+        </div>
+        <div class="backup-actions">
+          <button type="button" id="exportBackup" class="primary-button">控えを保存</button>
+          <label class="import-label">控えを戻す
+            <input id="importBackup" type="file" accept="application/json,.json">
+          </label>
+        </div>
+        <p id="backupMessage" class="status-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="favorites" class="tab-panel no-print">
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>よく使う項目</h2>
+            <p>無料版では保存機能は使えません。有料版ではよく使う明細を保存して、次回以降すぐ追加できます。</p>
+          </div>
+          <button type="button" id="saveCurrentItems" class="primary-button">現在の明細を保存</button>
+        </div>
+        <div class="favorite-toolbar">
+          <label>表示カテゴリ
+            <select id="favoriteFilter">
+              <option value="all">すべて</option>
+              <option value="内装">内装</option>
+              <option value="設備">設備</option>
+              <option value="処分">処分</option>
+              <option value="諸経費">諸経費</option>
+              <option value="その他">その他</option>
+            </select>
+          </label>
+        </div>
+        <div id="favoritesList" class="favorites-list"></div>
+      </div>
+    </section>
+
+    <section id="history" class="tab-panel no-print">
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>発行履歴</h2>
+            <p>保存した見積書・請求書を一覧で確認し、CSVで出力できます。</p>
+          </div>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="exportHistoryCsv" class="primary-button">全履歴CSV</button>
+          <button type="button" id="exportDetailCsv" class="secondary-button">明細付きCSV</button>
+        </div>
+        <div class="history-filters">
+          <label>書類
+            <select id="historyDocFilter">
+              <option value="all">すべて</option>
+              <option value="estimate">見積書</option>
+              <option value="invoice">請求書</option>
+            </select>
+          </label>
+          <label>発行日 From
+            <input id="historyDateFrom" type="date">
+          </label>
+          <label>発行日 To
+            <input id="historyDateTo" type="date">
+          </label>
+          <label>顧客名・件名
+            <input id="historyKeyword" type="text" placeholder="例：山田 / クロス">
+          </label>
+        </div>
+        <p id="historyMessage" class="status-message" aria-live="polite"></p>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="previewModal" class="preview-modal" aria-hidden="true">
+    <section class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+      <div class="preview-modal-head no-print">
+        <h2 id="previewModalTitle">帳票プレビュー</h2>
+        <button type="button" id="closePreview" class="icon-button" aria-label="プレビューを閉じる">×</button>
+      </div>
+      <div id="previewArea" class="preview-wrap">
+        <article id="documentPreview" class="paper" aria-label="帳票プレビュー"></article>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-bar no-print">
+    <div>
+      <span class="total-label">税込合計</span>
+      <strong id="fixedTotal">0円</strong>
+    </div>
+    <button type="button" id="saveHistory" class="ghost-button">履歴保存</button>
+    <button type="button" id="scrollPreview" class="secondary-button">プレビュー</button>
+    <button type="button" id="printButton" class="primary-button">印刷/PDF</button>
+  </div>
+
+  <template id="itemTemplate">
+    <section class="item-card">
+      <div class="item-card-head">
+        <strong class="item-title">明細</strong>
+        <button type="button" class="remove-item danger-button">削除</button>
+      </div>
+      <div class="form-grid compact">
+        <label>カテゴリ
+          <select class="item-category">
+            <option value="内装">内装</option>
+            <option value="設備">設備</option>
+            <option value="処分">処分</option>
+            <option value="諸経費">諸経費</option>
+            <option value="その他">その他</option>
+          </select>
+        </label>
+        <label>名称
+          <input class="item-name" type="text" placeholder="例：クロス貼替">
+        </label>
+        <label>計算タイプ
+          <select class="item-calc">
+            <option value="qty">数量 × 単価</option>
+            <option value="area">㎡ × 単価</option>
+            <option value="size">幅 × 高さ × 単価</option>
+            <option value="labor">人工 × 単価</option>
+            <option value="materialLabor">材料費 + 工賃</option>
+            <option value="fixed">一式</option>
+            <option value="other">その他</option>
+          </select>
+        </label>
+        <label class="wide">摘要
+          <input class="item-desc" type="text" placeholder="例：量産クロス、既存めくり含む">
+        </label>
+        <label class="field-qty"><span class="qty-label">数量</span>
+          <input class="item-qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例：12">
+        </label>
+        <label class="field-width">幅
+          <input class="item-width" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例：3.6">
+        </label>
+        <label class="field-height">高さ
+          <input class="item-height" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例：2.4">
+        </label>
+        <label class="field-material">材料費
+          <input class="item-material" type="number" min="0" step="1" inputmode="numeric" placeholder="例：25000">
+        </label>
+        <label class="field-laborCost">工賃
+          <input class="item-labor-cost" type="number" min="0" step="1" inputmode="numeric" placeholder="例：18000">
+        </label>
+        <label>単位
+          <input class="item-unit" type="text" placeholder="例：㎡ / 式 / 人工">
+        </label>
+        <label class="field-unitPrice">単価
+          <input class="item-unit-price" type="number" min="0" step="1" inputmode="numeric" placeholder="例：1200">
+        </label>
+        <label class="field-amount">金額
+          <input class="item-amount" type="number" min="0" step="1" inputmode="numeric" placeholder="例：50000">
+        </label>
+        <label class="wide">備考
+          <input class="item-note" type="text" placeholder="例：現地確認後に調整あり">
+        </label>
+      </div>
+      <div class="item-total">金額 <strong>0円</strong></div>
+    </section>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
